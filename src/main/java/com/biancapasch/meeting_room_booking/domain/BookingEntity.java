@@ -38,4 +38,8 @@ public class BookingEntity {
 
     @Column(nullable = false)
     private LocalDateTime endTime;
+
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
 }

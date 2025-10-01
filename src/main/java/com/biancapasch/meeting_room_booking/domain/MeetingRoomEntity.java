@@ -1,5 +1,6 @@
 package com.biancapasch.meeting_room_booking.domain;
 
+import com.biancapasch.meeting_room_booking.domain.enums.MeetingRoomStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -13,8 +14,12 @@ import lombok.Setter;
 @AllArgsConstructor
 public class MeetingRoomEntity {
 
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(nullable = false, unique = true)
+    private Long code;
 
     @Column(nullable = false, unique = true)
     private String name;
@@ -22,6 +27,7 @@ public class MeetingRoomEntity {
     @Column(nullable = false)
     private Integer capacity;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private boolean active = true;
+    private MeetingRoomStatus status = MeetingRoomStatus.ACTIVE;
 }
