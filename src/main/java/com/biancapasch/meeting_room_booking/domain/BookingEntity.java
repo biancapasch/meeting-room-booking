@@ -27,6 +27,7 @@ public class BookingEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private UserEntity user;
 
+    @Column(nullable = false)
     private Integer numberOfPeople;
 
     @Enumerated(EnumType.STRING)
@@ -39,7 +40,9 @@ public class BookingEntity {
     @Column(nullable = false)
     private LocalDateTime endTime;
 
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @Column(nullable = false)
     private LocalDateTime updatedAt;
 }
