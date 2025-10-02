@@ -7,22 +7,27 @@ import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @AllArgsConstructor
 @RequestMapping("/bookings")
 public class BookingController {
 
-    private final BookingService bookingRoomService;
+    private final BookingService bookingService;
 
     @PostMapping
     public ResponseEntity<BookingResponseDTO> createBooking(@RequestBody @Valid CreateBookingRequestDTO createBookingRequestDTO) {
-        BookingResponseDTO bookingResponseDTO = bookingRoomService.createBooking(createBookingRequestDTO);
+        BookingResponseDTO bookingResponseDTO = bookingService.create(createBookingRequestDTO);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(bookingResponseDTO);
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<String> cancelBooking(@PathVariable Long id) {
+
+        bookingService.cancel(id);
+
+        return ResponseEntity.ok("Agendamento com id %d cancelado com sucesso".formatted(id));
     }
 }

@@ -6,11 +6,12 @@ import com.biancapasch.meeting_room_booking.domain.UserEntity;
 import com.biancapasch.meeting_room_booking.domain.enums.BookingStatus;
 import com.biancapasch.meeting_room_booking.dto.BookingResponseDTO;
 import com.biancapasch.meeting_room_booking.dto.CreateBookingRequestDTO;
+import com.biancapasch.meeting_room_booking.exception.BookingNotFoundException;
 import com.biancapasch.meeting_room_booking.repository.BookingRepository;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @AllArgsConstructor
@@ -22,7 +23,7 @@ public class BookingService {
 
     private final MeetingRoomService meetingRoomService;
 
-    public BookingResponseDTO createBooking(CreateBookingRequestDTO createBookingRequestDTO) {
+    public BookingResponseDTO create(CreateBookingRequestDTO createBookingRequestDTO) {
         UserEntity userEntity = userService.findById(createBookingRequestDTO.userId());
 
         MeetingRoomEntity meetingRoomEntity = meetingRoomService.findByCode(createBookingRequestDTO.meetingRoomCode());
@@ -32,6 +33,16 @@ public class BookingService {
         bookingRepository.save(bookingEntity);
 
         return toResponse(bookingEntity);
+    }
+
+    @Transactional
+    public void cancel(Long id) {
+        BookingEntity booking = bookingRepository.findById(id)
+                .orElseThrow(() -> new BookingNotFoundException("Reserva não encontrada"));
+
+        booking.setStatus(BookingStatus.CANCELLED);
+
+        bookingRepository.save(booking);
     }
 
     private BookingEntity toEntity(CreateBookingRequestDTO createBookingRequestDTO, MeetingRoomEntity meetingRoomEntity, UserEntity userEntity) {
@@ -58,6 +69,5 @@ public class BookingService {
                 bookingEntity.getStartTime(),
                 bookingEntity.getEndTime());
     }
-
 
 }
