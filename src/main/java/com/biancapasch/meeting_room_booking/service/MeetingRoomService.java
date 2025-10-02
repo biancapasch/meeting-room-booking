@@ -3,6 +3,7 @@ package com.biancapasch.meeting_room_booking.service;
 import com.biancapasch.meeting_room_booking.domain.MeetingRoomEntity;
 import com.biancapasch.meeting_room_booking.dto.MeetingRoomRequestDTO;
 import com.biancapasch.meeting_room_booking.dto.MeetingRoomResponseDTO;
+import com.biancapasch.meeting_room_booking.exception.MeetingRoomNotFoundException;
 import com.biancapasch.meeting_room_booking.repository.MeetingRoomRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,11 @@ public class MeetingRoomService {
                 .map(u -> new MeetingRoomResponseDTO(
                         u.getId(), u.getCode(), u.getName(), u.getCapacity(), u.getStatus()))
                 .toList();
+    }
+
+    public MeetingRoomEntity findByCode(final Long code) {
+        return meetingRoomRepository.findByCode(code)
+                .orElseThrow(() -> new MeetingRoomNotFoundException("Sala com " + code + " não encontrada."));
     }
 
     private MeetingRoomEntity toEntity(MeetingRoomRequestDTO meetingRoomRequestDTO) {

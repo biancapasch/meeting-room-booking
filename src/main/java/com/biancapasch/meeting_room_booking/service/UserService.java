@@ -3,6 +3,7 @@ package com.biancapasch.meeting_room_booking.service;
 import com.biancapasch.meeting_room_booking.domain.UserEntity;
 import com.biancapasch.meeting_room_booking.dto.CreateUserRequestDTO;
 import com.biancapasch.meeting_room_booking.dto.UserResponseDTO;
+import com.biancapasch.meeting_room_booking.exception.UserNotFoundException;
 import com.biancapasch.meeting_room_booking.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +23,10 @@ public class UserService {
         UserEntity saved = userRepository.save(userEntity);
 
         return toResponse(saved);
+    }
+
+    public UserEntity findById(final Long id) {
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Usuário com " + id + " não encontrado"));
     }
 
     public List<UserResponseDTO> getUsersList() {
