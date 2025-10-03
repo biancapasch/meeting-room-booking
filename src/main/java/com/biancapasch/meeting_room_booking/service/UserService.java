@@ -26,7 +26,7 @@ public class UserService {
     }
 
     public UserEntity findById(final Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Usuário com " + id + " não encontrado"));
+        return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("Usuário com id " + id + " não encontrado"));
     }
 
     public List<UserResponseDTO> getUsersList() {
