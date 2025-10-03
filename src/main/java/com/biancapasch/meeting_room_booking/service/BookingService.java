@@ -4,14 +4,19 @@ import com.biancapasch.meeting_room_booking.domain.BookingEntity;
 import com.biancapasch.meeting_room_booking.domain.MeetingRoomEntity;
 import com.biancapasch.meeting_room_booking.domain.UserEntity;
 import com.biancapasch.meeting_room_booking.domain.enums.BookingStatus;
+import com.biancapasch.meeting_room_booking.domain.enums.MeetingRoomStatus;
 import com.biancapasch.meeting_room_booking.dto.BookingResponseDTO;
 import com.biancapasch.meeting_room_booking.dto.CreateBookingRequestDTO;
 import com.biancapasch.meeting_room_booking.exception.BookingNotFoundException;
+import com.biancapasch.meeting_room_booking.exception.InactiveMeetingRoomException;
 import com.biancapasch.meeting_room_booking.repository.BookingRepository;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.OffsetDateTime;
 
 @Service
 @AllArgsConstructor
@@ -28,6 +33,22 @@ public class BookingService {
 
         MeetingRoomEntity meetingRoomEntity = meetingRoomService.findByCode(createBookingRequestDTO.meetingRoomCode());
 
+        if (meetingRoomEntity.getStatus() == MeetingRoomStatus.INACTIVE) {
+            throw new InactiveMeetingRoomException("Sala não pode estar inativa");
+        }
+
+        if (!createBookingRequestDTO.startTime().isBefore(createBookingRequestDTO.endTime())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "startTime deve ser anterior a endTime");
+        }
+
+        boolean conflict = bookingRepository.existsOverlap(meetingRoomEntity.getId(), createBookingRequestDTO.startTime(), createBookingRequestDTO.endTime());
+        if (conflict) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Conflito de horário: já existe reserva ativa que se sobrepõe ao intervalo solicitado (regra [start,end)).");
+        }
+
         BookingEntity bookingEntity = toEntity(createBookingRequestDTO, meetingRoomEntity, userEntity);
 
         bookingRepository.save(bookingEntity);
@@ -37,12 +58,16 @@ public class BookingService {
 
     @Transactional
     public void cancel(Long id) {
-        BookingEntity booking = bookingRepository.findById(id)
+        var booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException("Reserva não encontrada"));
 
-        booking.setStatus(BookingStatus.CANCELLED);
+        if (booking.getStatus() == BookingStatus.CANCELLED) return;
 
-        bookingRepository.save(booking);
+        if (booking.getStartTime().isBefore(OffsetDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível cancelar reserva já iniciada");
+        }
+
+        booking.setStatus(BookingStatus.CANCELLED);
     }
 
     private BookingEntity toEntity(CreateBookingRequestDTO createBookingRequestDTO, MeetingRoomEntity meetingRoomEntity, UserEntity userEntity) {

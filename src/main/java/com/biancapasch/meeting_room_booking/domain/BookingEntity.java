@@ -35,7 +35,7 @@ public class BookingEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private BookingStatus status;
+    private BookingStatus status = BookingStatus.ACTIVE;
 
     @Column(nullable = false)
     private OffsetDateTime startTime;

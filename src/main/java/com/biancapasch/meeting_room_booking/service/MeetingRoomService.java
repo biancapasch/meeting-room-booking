@@ -32,7 +32,12 @@ public class MeetingRoomService {
 
     public MeetingRoomEntity findByCode(final Long code) {
         return meetingRoomRepository.findByCode(code)
-                .orElseThrow(() -> new MeetingRoomNotFoundException("Sala com " + code + " não encontrada."));
+                .orElseThrow(() -> new MeetingRoomNotFoundException("Sala com o código " + code + " não encontrada."));
+    }
+
+    public MeetingRoomResponseDTO getByCode(Long code) {
+        MeetingRoomEntity entity = findByCode(code);
+        return toResponse(entity);
     }
 
     private MeetingRoomEntity toEntity(MeetingRoomRequestDTO meetingRoomRequestDTO) {
