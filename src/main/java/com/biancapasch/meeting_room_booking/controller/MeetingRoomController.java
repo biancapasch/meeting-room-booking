@@ -1,5 +1,5 @@
 package com.biancapasch.meeting_room_booking.controller;
-import com.biancapasch.meeting_room_booking.domain.MeetingRoomEntity;
+
 import com.biancapasch.meeting_room_booking.dto.MeetingRoomRequestDTO;
 import com.biancapasch.meeting_room_booking.dto.MeetingRoomResponseDTO;
 import com.biancapasch.meeting_room_booking.service.MeetingRoomService;

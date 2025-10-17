@@ -22,12 +22,12 @@ public class UserController {
     public ResponseEntity<UserResponseDTO> createUser(@RequestBody @Valid CreateUserRequestDTO createUserRequest) {
         UserResponseDTO response = userService.createUser(createUserRequest);
 
-        return ResponseEntity.ok(response); // TODO refactor to created status
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<UserResponseDTO> getUsersList() {
-        return userService.getUsersList();
+    public ResponseEntity<List<UserResponseDTO>> getUsersList() {
+        return ResponseEntity.ok(userService.getUsersList());
     }
 }

@@ -10,8 +10,12 @@ import com.biancapasch.meeting_room_booking.dto.CreateBookingRequestDTO;
 import com.biancapasch.meeting_room_booking.exception.BookingNotFoundException;
 import com.biancapasch.meeting_room_booking.exception.InactiveMeetingRoomException;
 import com.biancapasch.meeting_room_booking.repository.BookingRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -58,16 +62,19 @@ public class BookingService {
 
     @Transactional
     public void cancel(Long id) {
-        var booking = bookingRepository.findById(id)
+        BookingEntity booking = bookingRepository.findById(id)
                 .orElseThrow(() -> new BookingNotFoundException("Reserva não encontrada"));
 
-        if (booking.getStatus() == BookingStatus.CANCELLED) return;
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            return;
+        }
 
         if (booking.getStartTime().isBefore(OffsetDateTime.now())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Não é possível cancelar reserva já iniciada");
         }
 
         booking.setStatus(BookingStatus.CANCELLED);
+        bookingRepository.save(booking);
     }
 
     private BookingEntity toEntity(CreateBookingRequestDTO createBookingRequestDTO, MeetingRoomEntity meetingRoomEntity, UserEntity userEntity) {
@@ -93,6 +100,27 @@ public class BookingService {
                 bookingEntity.getStatus(),
                 bookingEntity.getStartTime(),
                 bookingEntity.getEndTime());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BookingResponseDTO> listByRoomCodeAndWindow(Long roomCode,
+                                                            OffsetDateTime from,
+                                                            OffsetDateTime to,
+                                                            int page,
+                                                            int size) {
+        if (from == null || to == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parâmetros 'from' e 'to' são obrigatórios");
+        }
+        if (!from.isBefore(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "'from' deve ser anterior a 'to'");
+        }
+
+        Pageable pageable = PageRequest.of(page, size, Sort.by("startTime").ascending());
+
+        Page<BookingEntity> result =
+                bookingRepository.findPageByRoomCodeAndWindow(roomCode, from, to, pageable);
+
+        return result.map(this::toResponse);
     }
 
 }
