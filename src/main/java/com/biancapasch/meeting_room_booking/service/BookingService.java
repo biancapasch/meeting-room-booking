@@ -27,38 +27,42 @@ import java.time.OffsetDateTime;
 public class BookingService {
 
     private final BookingRepository bookingRepository;
-
     private final UserService userService;
-
     private final MeetingRoomService meetingRoomService;
 
-    public BookingResponseDTO create(CreateBookingRequestDTO createBookingRequestDTO) {
-        UserEntity userEntity = userService.findById(createBookingRequestDTO.userId());
+    public BookingResponseDTO create(CreateBookingRequestDTO dto) {
 
-        MeetingRoomEntity meetingRoomEntity = meetingRoomService.findByCode(createBookingRequestDTO.meetingRoomCode());
+        if (dto.startTime() == null || dto.endTime() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Parâmetros 'startTime' e 'endTime' são obrigatórios");
+        }
+        if (!dto.startTime().isBefore(dto.endTime())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "startTime deve ser anterior a endTime");
+        }
+
+        UserEntity userEntity = userService.findById(dto.userId());
+        MeetingRoomEntity meetingRoomEntity = meetingRoomService.findByCode(dto.meetingRoomCode());
 
         if (meetingRoomEntity.getStatus() == MeetingRoomStatus.INACTIVE) {
             throw new InactiveMeetingRoomException("Sala não pode estar inativa");
         }
 
-        if (!createBookingRequestDTO.startTime().isBefore(createBookingRequestDTO.endTime())) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "startTime deve ser anterior a endTime");
-        }
-
-        boolean conflict = bookingRepository.existsOverlap(meetingRoomEntity.getId(), createBookingRequestDTO.startTime(), createBookingRequestDTO.endTime());
+        boolean conflict = bookingRepository.existsOverlap(
+                meetingRoomEntity.getId(), dto.startTime(), dto.endTime()
+        );
         if (conflict) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
-                    "Conflito de horário: já existe reserva ativa que se sobrepõe ao intervalo solicitado (regra [start,end)).");
+                    "Conflito de horário: já existe reserva ativa que se sobrepõe ao intervalo solicitado (regra [start,end))."
+            );
         }
 
-        BookingEntity bookingEntity = toEntity(createBookingRequestDTO, meetingRoomEntity, userEntity);
-
+        BookingEntity bookingEntity = toEntity(dto, meetingRoomEntity, userEntity);
         bookingRepository.save(bookingEntity);
-
         return toResponse(bookingEntity);
     }
+
 
     @Transactional
     public void cancel(Long id) {

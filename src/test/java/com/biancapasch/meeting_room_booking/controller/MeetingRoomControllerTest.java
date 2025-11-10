@@ -48,7 +48,7 @@ public class MeetingRoomControllerTest {
     }
 
     @Test
-    void shouldCreateMeetingRoomSucessfully() throws Exception {
+    void shouldCreateMeetingRoomSuccessfully() throws Exception {
 
         MeetingRoomRequestDTO req = new MeetingRoomRequestDTO(101L, "Sala de reuniões", 40);
 

@@ -45,7 +45,7 @@ public class UserControllerTest {
     }
 
     @Test
-    void shouldCreateUserSucessfully() throws Exception{
+    void shouldCreateUserSuccessfully() throws Exception{
         CreateUserRequestDTO req = new CreateUserRequestDTO("Bianca", "biancapasch@email.com");
 
         UserResponseDTO response = new UserResponseDTO(1L,
@@ -67,7 +67,7 @@ public class UserControllerTest {
     }
 
     @Test
-    void shouldListUsersSucessfully() throws Exception {
+    void shouldListUsersSuccessfully() throws Exception {
 
         List<UserResponseDTO> resp = List.of(
                 new UserResponseDTO(1L, "bianca", "bianca@email.com"),
