@@ -145,8 +145,8 @@ class BookingControllerTest {
         mockMvc.perform(get("/api/v1/bookings")
                         .contextPath("/api/v1")
                         .param("roomCode", "101")
-                        .param("from", from.toString()) // ISO-8601
-                        .param("to", to.toString())     // ISO-8601
+                        .param("from", from.toString())
+                        .param("to", to.toString())
                         .param("page", "0")
                         .param("size", "20"))
                 .andExpect(status().isOk())
